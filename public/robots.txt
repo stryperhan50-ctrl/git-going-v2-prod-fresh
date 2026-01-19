@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /repositories
+Disallow: /api/
+
+Sitemap: https://gitgoing.netlify.app/sitemap.xml

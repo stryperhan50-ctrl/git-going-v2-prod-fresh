@@ -1,0 +1,64 @@
+{
+    "name": "git-going-web",
+    "displayName": "Git Going (Web)",
+    "description": "AI-powered Git conflict resolution for vscode.dev and github.dev",
+    "version": "1.0.0",
+    "publisher": "stryperhan50-ctrl",
+    "engines": {
+        "vscode": "^1.74.0"
+    },
+    "categories": [
+        "Other"
+    ],
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "browser": "./dist/web/extension.js",
+    "contributes": {
+        "viewsContainers": {
+            "activitybar": [
+                {
+                    "id": "git-going-container",
+                    "title": "Git Going",
+                    "icon": "$(git-branch)"
+                }
+            ]
+        },
+        "views": {
+            "git-going-container": [
+                {
+                    "type": "webview",
+                    "id": "git-going-sidebar-view",
+                    "name": "Architect Assistant"
+                }
+            ]
+        },
+        "commands": [
+            {
+                "command": "git-going.analyzeCode",
+                "title": "Git Going: Analyze Code"
+            },
+            {
+                "command": "git-going.fixAllIssues",
+                "title": "Git Going: Fix All Issues"
+            }
+        ]
+    },
+    "scripts": {
+        "compile-web": "webpack --mode production",
+        "watch-web": "webpack --mode development --watch",
+        "package-web": "vsce package --target web",
+        "run-in-browser": "vscode-test-web --browserType=chromium --extensionDevelopmentPath=."
+    },
+    "devDependencies": {
+        "@types/vscode": "^1.74.0",
+        "@vscode/test-web": "^0.0.78",
+        "ts-loader": "^9.5.1",
+        "typescript": "^5.3.3",
+        "webpack": "^5.89.0",
+        "webpack-cli": "^5.1.4"
+    },
+    "dependencies": {
+        "@supabase/supabase-js": "^2.39.0"
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "version": 2,
+    "buildCommand": "echo 'Using pre-built assets from dist folder...'",
+    "outputDirectory": "dist",
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "framework": null,
+    "rewrites": [
+        {
+            "source": "/:path*",
+            "destination": "/index.html"
+        }
+    ]
+}

@@ -1,0 +1,6 @@
+/.prompt.secret
+.env.local
+/.vscode
+node_modules/
+dist/
+out/

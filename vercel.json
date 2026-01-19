@@ -1,0 +1,15 @@
+{
+    "version": 2,
+    "buildCommand": "npm run build",
+    "outputDirectory": "dist",
+    "rewrites": [
+        {
+            "source": "/assets/(.*)",
+            "destination": "/assets/$1"
+        },
+        {
+            "source": "/((?!api|assets|_next).*)",
+            "destination": "/index.html"
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200001}
+  - component: {fileID: 200001} # DUPLICATE COMPONENT ID!
+  m_Layer: 0
+  m_Name: DuplicateComponentObject
+--- !u!1 &100001 # DUPLICATE OBJECT ID!
+GameObject:
+  m_ObjectHideFlags: 0
+  m_Name: AnotherObject
+--- !u!1 &100002
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 100001, guid: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, type: 3}
+  m_PrefabInstance: {fileID: 300001}
+  # MISSING m_PrefabAsset: {fileID: 0} - Broken Override!
+  m_Name: BrokenPrefabOverride

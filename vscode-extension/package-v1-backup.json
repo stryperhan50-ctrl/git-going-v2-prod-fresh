@@ -1,0 +1,140 @@
+{
+    "name": "git-going-architect",
+    "publisher": "SoulNest",
+    "displayName": "Git Going: Architect Mode",
+    "description": "AI-powered architectural analysis and code fixing.",
+    "version": "1.0.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/soulnest-git/git-going-v2.git"
+    },
+    "engines": {
+        "vscode": "^1.85.0"
+    },
+    "categories": [
+        "Other"
+    ],
+    "activationEvents": [
+        "onUri:stryperhan50-ctrl.git-going-architect"
+    ],
+    "main": "./out/extension.js",
+    "contributes": {
+        "commands": [
+            {
+                "command": "git-going.openArchitectMode",
+                "title": "Git Going: Open Architect Mode"
+            },
+            {
+                "command": "git-going.login",
+                "title": "Git Going: Login (Supabase)"
+            },
+            {
+                "command": "git-going.logout",
+                "title": "Git Going: Logout"
+            },
+            {
+                "command": "git-going.fixAllIssues",
+                "title": "Git Going: Fix All Issues"
+            },
+            {
+                "command": "git-going.openWebArchitect",
+                "title": "Git Going: Open in Web Architect"
+            },
+            {
+                "command": "git-going.selectRepo",
+                "title": "Git Going: Select Repository"
+            },
+            {
+                "command": "git-going.testSupabase",
+                "title": "Git Going: Test Supabase"
+            },
+            {
+                "command": "git-going.setConflictPrompt",
+                "title": "Git Going: Set Conflict Detection Prompt (local secret)"
+            },
+            {
+                "command": "git-going.analyzeWithLLM",
+                "title": "Git Going: Analyze Current File with LLM"
+            },
+            {
+                "command": "git-going.githubLogin",
+                "title": "Git Going: Login with GitHub"
+            },
+            {
+                "command": "git-going.setLLMApiKey",
+                "title": "Git Going: Set Groq API Key"
+            },
+            {
+                "command": "git-going.fixAndSaveConflicts",
+                "title": "Git Going: Fix and Save Conflicts"
+            }
+        ],
+        "viewsContainers": {
+            "activitybar": [
+                {
+                    "id": "git-going-sidebar",
+                    "title": "Git Going",
+                    "icon": "media/icon.svg"
+                }
+            ]
+        },
+        "views": {
+            "git-going-sidebar": [
+                {
+                    "type": "webview",
+                    "id": "git-going-sidebar-view",
+                    "name": "Git Going",
+                    "visibility": "visible",
+                    "icon": "media/icon.svg"
+                }
+            ]
+        },
+        "configuration": {
+            "title": "Git Going",
+            "properties": {
+                "gitGoing.loginBaseUrl": {
+                    "type": "string",
+                    "default": "https://gitgoing.netlify.app",
+                    "description": "Base URL for the Git Going web application (e.g. https://gitgoing.netlify.app)"
+                },
+                "gitGoing.supabaseUrl": {
+                    "type": "string",
+                    "default": "https://cwtdabtcwmywsdzwnybc.supabase.co",
+                    "description": "Supabase Project URL"
+                },
+                "gitGoing.supabaseAnonKey": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Supabase Anon Key (leave empty to use built-in default if available)"
+                }
+            }
+        }
+    },
+    "scripts": {
+        "vscode:prepublish": "npm run compile",
+        "clean": "rimraf out",
+        "compile": "npm run clean && node esbuild.mjs",
+        "watch": "node esbuild.mjs --watch",
+        "pretest": "npm run compile && npm run lint",
+        "lint": "eslint src --ext ts",
+        "test": "node ./out/test/runTest.js"
+    },
+    "devDependencies": {
+        "@types/glob": "^8.1.0",
+        "@types/mocha": "^10.0.1",
+        "@types/node": "20.2.5",
+        "@types/vscode": "^1.85.0",
+        "@typescript-eslint/eslint-plugin": "^5.59.8",
+        "@typescript-eslint/parser": "^5.59.8",
+        "@vscode/test-electron": "^2.3.2",
+        "esbuild": "^0.27.2",
+        "eslint": "^8.41.0",
+        "glob": "^8.1.0",
+        "mocha": "^10.2.0",
+        "rimraf": "^6.1.2",
+        "typescript": "^5.1.3"
+    },
+    "dependencies": {
+        "@supabase/supabase-js": "^2.87.3"
+    }
+}

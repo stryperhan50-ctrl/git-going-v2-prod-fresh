@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitGoing Conflict Detection Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Menlo', monospace;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .language-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .language-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .language-icon {
+            font-size: 2rem;
+        }
+
+        .language-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .language-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .badge-pro {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .badge-team {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .conflict-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ef4444;
+        }
+
+        .conflict-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .conflict-type {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ef4444;
+        }
+
+        .severity {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .severity-critical {
+            background: #dc2626;
+            color: white;
+        }
+
+        .severity-high {
+            background: #ea580c;
+            color: white;
+        }
+
+        .severity-medium {
+            background: #ca8a04;
+            color: white;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 10px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-label {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            background: rgba(102, 126, 234, 0.8);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        pre {
+            margin: 0;
+            color: #d4d4d4;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .error-line {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 3px solid #ef4444;
+            padding-left: 10px;
+            margin-left: -10px;
+        }
+
+        .fix-suggestion {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .fix-title {
+            color: #22c55e;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .description {
+            color: #aaa;
+            line-height: 1.6;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🛡️ GitGoing Conflict Detection Engine</h1>
+        <p class="subtitle">Pro & Team Plan Advanced Language Support</p>
+
+        <!-- Rust Section -->
+        <div class="language-section">
+            <div class="language-header">
+                <span class="language-icon">🦀</span>
+                <span class="language-title">Rust</span>
+                <span class="language-badge badge-pro">PRO PLAN</span>
+            </div>
+
+            <div class="conflict-card">
+                <div class="conflict-header">
+                    <span class="conflict-type">⚠️ Type Drift: Struct Field Mismatch</span>
+                    <span class="severity severity-critical">CRITICAL</span>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">main.rs</span>
+                    <pre>pub struct Todo {
+    pub id: u32,
+    pub task: String
+}</pre>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">conflict.rs ❌</span>
+                    <pre><span class="error-line">pub struct Todo {</span>
+<span class="error-line">    pub id: String,  // ❌ Type conflict: u32 vs String</span>
+<span class="error-line">    pub task: String,</span>
+<span class="error-line">    pub done: bool</span>
+<span class="error-line">}</span></pre>
+                </div>
+
+                <div class="fix-suggestion">
+                    <div class="fix-title">🔧 GitGoing Auto-Fix Suggestion</div>
+                    <pre>1. Detected type mismatch in field 'id': u32 → String
+2. Rename conflicting struct to 'TodoV2' or align types
+3. Update all references across 12 files</pre>
+                </div>
+
+                <div class="description">
+                    <strong>판단 근거:</strong> Rust의 강타입 시스템에서 동일 이름의 구조체가 서로 다른 타입을 가지면 컴파일 실패합니다. GitGoing은 프로젝트 전체를 스캔하여
+                    타입 불일치를 사전에 감지하고 자동 수정을 제안합니다.
+                </div>
+            </div>
+
+            <div class="conflict-card">
+                <div class="conflict-header">
+                    <span class="conflict-type">⚠️ Duplicate Symbol: Function Redefinition</span>
+                    <span class="severity severity-high">HIGH</span>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">utils.rs</span>
+                    <pre>pub fn load_todos() -> Vec&lt;Todo&gt; {
+    // Implementation A
+}</pre>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">services.rs ❌</span>
+                    <pre><span class="error-line">pub fn load_todos() -> Vec&lt;Todo&gt; {</span>
+<span class="error-line">    // Implementation B - Different logic!</span>
+<span class="error-line">}</span></pre>
+                </div>
+
+                <div class="fix-suggestion">
+                    <div class="fix-title">🔧 GitGoing Auto-Fix Suggestion</div>
+                    <pre>1. Rename one function to avoid namespace collision
+   → load_todos_from_cache() vs load_todos_from_db()
+2. Or use module prefix: utils::load_todos vs services::load_todos</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Python Section -->
+        <div class="language-section">
+            <div class="language-header">
+                <span class="language-icon">🐍</span>
+                <span class="language-title">Python</span>
+                <span class="language-badge badge-pro">PRO PLAN</span>
+            </div>
+
+            <div class="conflict-card">
+                <div class="conflict-header">
+                    <span class="conflict-type">⚠️ Indentation Collapse</span>
+                    <span class="severity severity-critical">CRITICAL</span>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">Before Merge ✅</span>
+                    <pre>def calculate_price(items):
+    total = 0
+    for item in items:
+        total += item.price
+    return total</pre>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">After Merge ❌</span>
+                    <pre>def calculate_price(items):
+    total = 0
+    for item in items:
+<span class="error-line">  total += item.price  # ❌ Indentation level broken!</span>
+    return total</pre>
+                </div>
+
+                <div class="fix-suggestion">
+                    <div class="fix-title">🔧 GitGoing Auto-Fix Suggestion</div>
+                    <pre>IndentationError detected at line 4:
+  Expected: 8 spaces (inside for loop)
+  Found: 2 spaces (breaking block structure)
+
+Auto-fixing to 4-space standard...</pre>
+                </div>
+
+                <div class="description">
+                    <strong>치명도:</strong> Python에서 들여쓰기는 문법입니다. 한 칸 차이로 if/for 블록이 깨지면 조건문이 무시되어 서버 크래시가 발생합니다.
+                </div>
+            </div>
+
+            <div class="conflict-card">
+                <div class="conflict-header">
+                    <span class="conflict-type">⚠️ Async/Await Mismatch</span>
+                    <span class="severity severity-critical">CRITICAL</span>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">Original Code ✅</span>
+                    <pre>async def fetch_user(user_id):
+    data = await db.get_user(user_id)
+    return data</pre>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">Merged Code ❌</span>
+                    <pre><span class="error-line">def fetch_user(user_id):  # ❌ 'async' keyword removed!</span>
+    data = await db.get_user(user_id)
+    return data</pre>
+                </div>
+
+                <div class="fix-suggestion">
+                    <div class="fix-title">🔧 GitGoing Auto-Fix Suggestion</div>
+                    <pre>SyntaxError: 'await' outside async function
+  → Restoring 'async def' keyword
+  → Verifying all callers use 'await fetch_user()'</pre>
+                </div>
+
+                <div class="description">
+                    <strong>조용한 실패:</strong> async/await 불일치 시 코루틴이 실행되지 않고 경고만 출력되어, 서버가 작동하는 것처럼 보이지만 실제로는 작동하지 않습니다.
+                </div>
+            </div>
+        </div>
+
+        <!-- Unity Section -->
+        <div class="language-section">
+            <div class="language-header">
+                <span class="language-icon">🎮</span>
+                <span class="language-title">Unity C#</span>
+                <span class="language-badge badge-team">TEAM PLAN</span>
+            </div>
+
+            <div class="conflict-card">
+                <div class="conflict-header">
+                    <span class="conflict-type">⚠️ Duplicate GUID Collision</span>
+                    <span class="severity severity-critical">CRITICAL</span>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">Prefab_A.prefab.meta</span>
+                    <pre>guid: a1b2c3d4e5f67890abcdef1234567890</pre>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">Prefab_B.prefab.meta ❌</span>
+                    <pre><span class="error-line">guid: a1b2c3d4e5f67890abcdef1234567890  # ❌ Duplicate GUID!</span></pre>
+                </div>
+
+                <div class="fix-suggestion">
+                    <div class="fix-title">🔧 GitGoing Auto-Fix Suggestion</div>
+                    <pre>Duplicate GUID detected across 2 assets:
+  → Generating new GUID for Prefab_B: f9e8d7c6b5a43210fedcba0987654321
+  → Updating all 47 references in scene files
+  → Asset links preserved ✅</pre>
+                </div>
+
+                <div class="description">
+                    <strong>참조 파괴:</strong> Unity에서 GUID 중복은 에셋 참조 파괴, 프리팹 연결 끊김, 빌드 실패를 유발합니다. GitGoing은 프로젝트 전체를 스캔하여
+                    중복 GUID를 즉시 감지하고 자동 수정합니다.
+                </div>
+            </div>
+
+            <div class="conflict-card">
+                <div class="conflict-header">
+                    <span class="conflict-type">⚠️ SerializedField Name Change</span>
+                    <span class="severity severity-high">HIGH</span>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">PlayerController.cs (Before)</span>
+                    <pre>[SerializeField] private float moveSpeed;</pre>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">PlayerController.cs (After) ❌</span>
+                    <pre><span class="error-line">[SerializeField] private float movementSpeed;  // ❌ Renamed!</span></pre>
+                </div>
+
+                <div class="fix-suggestion">
+                    <div class="fix-title">🔧 GitGoing Auto-Fix Suggestion</div>
+                    <pre>SerializedField renamed: moveSpeed → movementSpeed
+  → All Inspector values will be reset to default!
+  
+Recommended fix:
+  [FormerlySerializedAs("moveSpeed")]
+  [SerializeField] private float movementSpeed;
+  
+This preserves existing values in 23 prefabs ✅</pre>
+                </div>
+
+                <div class="description">
+                    <strong>데이터 손실:</strong> Unity는 변수명으로 인스펙터 값을 저장합니다. 필드명 변경 시 기존 설정값이 모두 초기화되며, GitGoing은 이를 감지하여
+                    FormerlySerializedAs 속성을 자동 추가합니다.
+                </div>
+            </div>
+
+            <div class="conflict-card">
+                <div class="conflict-header">
+                    <span class="conflict-type">⚠️ Scene Object ID Conflict</span>
+                    <span class="severity severity-critical">CRITICAL</span>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">MainScene.unity (Developer A)</span>
+                    <pre>--- !u!1 &1234567890
+GameObject:
+  m_Name: Player</pre>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-label">MainScene.unity (Developer B) ❌</span>
+                    <pre><span class="error-line">--- !u!1 &1234567890  # ❌ Same ID!</span>
+GameObject:
+  m_Name: Enemy</pre>
+                </div>
+
+                <div class="fix-suggestion">
+                    <div class="fix-title">🔧 GitGoing Auto-Fix Suggestion</div>
+                    <pre>Scene object ID collision detected:
+  → Reassigning Enemy to new ID: &9876543210
+  → Updating 8 component references
+  → Both objects preserved in merged scene ✅</pre>
+                </div>
+
+                <div class="description">
+                    <strong>오브젝트 소실:</strong> Unity 씬 병합 시 동일 ID를 가진 두 오브젝트 중 하나가 덮어써집니다. GitGoing은 YAML 구조를 파싱하여 ID 충돌을
+                    감지하고 자동 재할당합니다.
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>

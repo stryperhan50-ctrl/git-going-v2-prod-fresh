@@ -1,0 +1,149 @@
+name: Git Going Analysis
+# Triggered by VS Code extension via workflow_dispatch API
+
+on:
+  workflow_dispatch:
+    inputs:
+      file_content:
+        description: 'Base64 encoded file content to analyze'
+        required: true
+        type: string
+      file_path:
+        description: 'Original file path for context'
+        required: true
+        type: string
+      callback_url:
+        description: 'Optional webhook URL to post results'
+        required: false
+        type: string
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    outputs:
+      conflicts_count: ${{ steps.analyze.outputs.conflicts_count }}
+      issues_count: ${{ steps.analyze.outputs.issues_count }}
+      
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          
+      - name: Decode and Analyze Code
+        id: analyze
+        run: |
+          # Decode base64 content
+          echo "${{ github.event.inputs.file_content }}" | base64 -d > input_code.txt
+          
+          # Run analysis (embedded script)
+          node << 'EOF'
+          const fs = require('fs');
+          const code = fs.readFileSync('input_code.txt', 'utf8');
+          
+          // === Git Going Isomorphic Parser ===
+          const PATTERNS = {
+            relativeImport: /from\s+['"](\.\.\/)+'.*['"]/g,
+            legacyVar: /\bvar\b\s+/g,
+            consoleLog: /console\.log\s*\(/g,
+            anyType: /:\s*any\b/g,
+            className: /className="([^"]+)"/g,
+            conflictMarker: /<{4,}[\s\S]*?={4,}[\s\S]*?>{4,}/g,
+          };
+          
+          // Tailwind exclusion
+          const isTailwind = (c) => /^(text|bg|border|p|m|w|h|min|max|flex|grid|gap|space|rounded|shadow|opacity|z|font|leading|tracking|hidden|block|inline|relative|absolute|fixed|sticky|top|bottom|left|right|cursor|overflow|transition|duration|ease|scale|rotate|translate|transform|animate|hover|focus|active|disabled|dark|sm|md|lg|xl|2xl)-/.test(c) || /^(container|prose|aspect|sr-only)$/.test(c);
+          
+          const conflicts = [];
+          const issues = [];
+          let fixedCode = code;
+          
+          // Check for merge conflicts
+          if (code.match(PATTERNS.conflictMarker)) {
+            conflicts.push({
+              severity: 'high',
+              line: 1,
+              reason: 'Git merge conflict markers detected',
+              solution: 'Resolve merge conflicts manually'
+            });
+          }
+          
+          // Line-by-line analysis
+          const lines = code.split('\n');
+          const fixedLines = lines.map((line, idx) => {
+            let fixedLine = line;
+            const lineNum = idx + 1;
+            
+            // var -> let
+            if (line.match(PATTERNS.legacyVar)) {
+              conflicts.push({ severity: 'medium', line: lineNum, reason: 'Legacy var keyword', solution: 'Use let/const' });
+              fixedLine = fixedLine.replace(/\bvar\b/g, 'let');
+            }
+            
+            // console.log
+            if (line.match(PATTERNS.consoleLog) && !line.trim().startsWith('//')) {
+              issues.push({ type: 'style', line: lineNum, message: 'console.log 잔존' });
+              fixedLine = fixedLine.replace(/console\.log/g, '// console.log');
+            }
+            
+            // CSS class check (exclude Tailwind)
+            const classMatch = line.match(/className="([^"]+)"/);
+            if (classMatch) {
+              const classes = classMatch[1].split(/\s+/);
+              const badClasses = classes.filter(c => c && !c.startsWith('gg-') && !c.startsWith('vscode-') && !isTailwind(c));
+              if (badClasses.length > 0) {
+                issues.push({ type: 'style', line: lineNum, message: `CSS 프리픽스 필요: ${badClasses.slice(0,3).join(', ')}` });
+                const prefixed = classes.map(c => (c.startsWith('gg-') || c.startsWith('vscode-') || isTailwind(c)) ? c : `gg-${c}`).join(' ');
+                fixedLine = fixedLine.replace(/className="[^"]+"/, `className="${prefixed}"`);
+              }
+            }
+            
+            return fixedLine;
+          });
+          
+          fixedCode = fixedLines.join('\n');
+          
+          // IIFE wrap check
+          const isWrapped = /^\s*\(\s*function/.test(fixedCode) || /^\s*\(\s*\(\s*\)\s*=>/.test(fixedCode);
+          if (!isWrapped && conflicts.length > 0) {
+            fixedCode = `(function() {\n    'use strict';\n\n${fixedCode.split('\n').map(l => '    ' + l).join('\n')}\n})();`;
+          }
+          
+          const result = {
+            conflicts,
+            issues,
+            fixedCode,
+            summary: {
+              conflicts_count: conflicts.length,
+              issues_count: issues.length
+            }
+          };
+          
+          fs.writeFileSync('analysis_result.json', JSON.stringify(result, null, 2));
+          
+          // Set outputs for workflow
+          const core = require('@actions/core');
+          if (typeof core !== 'undefined' && core.setOutput) {
+            core.setOutput('conflicts_count', conflicts.length);
+            core.setOutput('issues_count', issues.length);
+          }
+          
+          console.log(`Analysis complete: ${conflicts.length} conflicts, ${issues.length} issues`);
+          EOF
+          
+          echo "conflicts_count=$(cat analysis_result.json | jq '.summary.conflicts_count')" >> $GITHUB_OUTPUT
+          echo "issues_count=$(cat analysis_result.json | jq '.summary.issues_count')" >> $GITHUB_OUTPUT
+          
+      - name: Upload Analysis Result
+        uses: actions/upload-artifact@v4
+        with:
+          name: git-going-analysis
+          path: analysis_result.json
+          retention-days: 1
+          
+      - name: Post to Callback (if provided)
+        if: ${{ github.event.inputs.callback_url != '' }}
+        run: |
+          curl -X POST "${{ github.event.inputs.callback_url }}" \
+            -H "Content-Type: application/json" \
+            -d @analysis_result.json
